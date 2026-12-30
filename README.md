@@ -44,6 +44,8 @@ Data file and database -> FastAPI -> PyQt6 desktop app
 
 | Release | PyInstaller, GitHub Actions |
 
+| Web page | Django, JavaScript (Chart.js) |
+
 
 
 \## How to run it
@@ -96,7 +98,4 @@ Windows may show a warning because the app is not code-signed.
 
 \- Use real OpenFOAM data
 
-\- Add a web version
-
-\- Run the API in Docker
 

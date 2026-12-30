@@ -5,3 +5,4 @@ dist/
 __pycache__/
 *.spec
 data/downloaded.vti
+website/db.sqlite3

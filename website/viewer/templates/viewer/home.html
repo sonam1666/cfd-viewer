@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CFD Viewer</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 40px auto; }
+  </style>
+</head>
+<body>
+  <h1>CFD Viewer</h1>
+  {% if profile %}
+    <select id="field">
+      <option value="velocity">Velocity</option>
+      <option value="pressure">Pressure</option>
+    </select>
+    <canvas id="chart"></canvas>
+    {{ profile|json_script:"profile-data" }}
+    <script>
+      const rows = JSON.parse(document.getElementById("profile-data").textContent);
+      const select = document.getElementById("field");
+      const chart = new Chart(document.getElementById("chart"), {
+        type: "line",
+        data: { labels: rows.map(r => r.height), datasets: [{}] },
+        options: { scales: { x: { title: { display: true, text: "Height (m)" } } } }
+      });
+
+      function draw() {
+        chart.data.datasets[0] = {
+          label: "Average " + select.value,
+          data: rows.map(r => r[select.value])
+        };
+        chart.update();
+      }
+
+      select.addEventListener("change", draw);
+      draw();
+    </script>
+  {% else %}
+    <p>Cannot reach the API. Start it first.</p>
+  {% endif %}
+</body>
+</html>
