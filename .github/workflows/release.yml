@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libxcb-cursor0
+      - run: pip install -r requirements-desktop.txt pyinstaller
+      - run: pyinstaller --noconfirm --windowed --name CFDViewer frontend/app.py
+      - if: runner.os == 'Windows'
+        run: Compress-Archive -Path dist/CFDViewer -DestinationPath CFDViewer-Windows.zip
+      - if: runner.os == 'Linux'
+        run: tar -czf CFDViewer-Linux.tar.gz -C dist CFDViewer
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: CFDViewer-*
